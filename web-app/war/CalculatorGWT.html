@@ -1,0 +1,138 @@
+<!doctype html>
+<!-- The DOCTYPE declaration above will set the     -->
+<!-- browser's rendering engine into                -->
+<!-- "Standards Mode". Replacing this declaration   -->
+<!-- with a "Quirks Mode" doctype is not supported. -->
+
+<html>
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+
+    <!--                                                               -->
+    <!-- Consider inlining CSS to reduce the number of requested files -->
+    <!--                                                               -->
+    <link type="text/css" rel="stylesheet" href="CalculatorGWT.css">
+
+    <!--                                           -->
+    <!-- Any title is fine                         -->
+    <!--                                           -->
+    <title>Calculatrice scientifique spéciale conçue par Mahtala Omar</title>
+    
+    <!--                                           -->
+    <!-- This script loads your compiled module.   -->
+    <!-- If you add any GWT meta tags, they must   -->
+    <!-- be added before this line.                -->
+    <!--                                           -->
+    <script type="text/javascript" src="calculatorgwt/calculatorgwt.nocache.js"></script>
+  </head>
+
+  <!--                                           -->
+  <!-- The body can have arbitrary html, or      -->
+  <!-- you can leave the body empty if you want  -->
+  <!-- to create a completely dynamic UI.        -->
+  <!--                                           -->
+  <body>
+
+    <!-- RECOMMENDED if your web app will not function without JavaScript enabled -->
+    <noscript>
+      <div style="width: 22em; position: absolute; left: 50%; margin-left: -11em; color: red; background-color: white; border: 1px solid red; padding: 4px; font-family: sans-serif">
+        Your web browser must have JavaScript enabled in order for this application to display correctly.
+      </div>
+    </noscript>
+
+    <h3>Calculatrice scientifique spéciale  conçue par Mahtala Omar</h3>
+
+    <table >
+    
+      <tr>
+        <td id="nameFieldContainer"></td>
+        <td id="sendButtonContainer"></td>
+      </tr>
+      <tr>
+        <td colspan="2" style="color:red;" id="errorLabelContainer"></td>
+      </tr>
+    </table>
+ <script>
+(function() {
+    'use strict';
+
+    // Durée d'affichage de la bulle (en millisecondes)
+    var DUREE_AFFICHAGE = 2500;
+    // Délai avant réapparition si on touche deux fois de suite
+    var bulleActive = null;
+
+    document.addEventListener('touchstart', function(e) {
+
+        // 1. Trouver l'élément touché qui possède un attribut title
+        var el = e.target.closest('[title]');
+        if (!el || !el.title) return;
+
+        // 2. Fermer toute bulle précédente encore affichée
+        if (bulleActive) {
+            bulleActive.remove();
+            bulleActive = null;
+        }
+
+        // 3. Créer la bulle
+        var tip = document.createElement('div');
+        tip.textContent = el.title;
+
+        // 4. Appliquer un style professionnel
+        tip.style.cssText = [
+            'position: fixed',
+            'background: #2c3e50',
+            'color: #ffffff',
+            'padding: 8px 12px',
+            'border-radius: 6px',
+            'font-size: 14px',
+            'font-family: sans-serif',
+            'max-width: 80vw',       // ne déborde pas de l'écran
+            'word-wrap: break-word', // texte long sur plusieurs lignes
+            'box-shadow: 0 2px 8px rgba(0,0,0,0.3)',
+            'z-index: 99999',        // au-dessus de tout
+            'pointer-events: none'   // ne bloque pas les clics suivants
+        ].join(';');
+
+        // 5. Ajouter au DOM (invisible pour l'instant)
+        document.body.appendChild(tip);
+
+        // 6. Calculer la position par rapport à l'élément
+        var rect = el.getBoundingClientRect();
+        var topBulle = rect.top - tip.offsetHeight - 8;
+
+        // 7. Si la bulle sortirait par le haut de l'écran, la mettre en dessous
+        if (topBulle < 4) {
+            topBulle = rect.bottom + 8;
+        }
+
+        tip.style.left = Math.max(4, rect.left) + 'px';
+        tip.style.top = topBulle + 'px';
+
+        // 8. Mémoriser la bulle active
+        bulleActive = tip;
+
+        // 9. Supprimer automatiquement après la durée définie
+        setTimeout(function() {
+            if (tip.parentNode) {
+                tip.remove();
+            }
+            if (bulleActive === tip) bulleActive = null;
+        }, DUREE_AFFICHAGE);
+    }, { passive: true }); // passive:true = meilleure performance de défilement
+
+    // 10. Bonus : fermer la bulle si l'utilisateur fait défiler la page
+    document.addEventListener('touchmove', function() {
+        if (bulleActive) {
+            bulleActive.remove();
+            bulleActive = null;
+        }
+    }, { passive: true });
+
+})();
+</script>
+
+
+
+
+ </body>
+</html>
